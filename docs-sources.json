@@ -77,6 +77,19 @@
     "route": "xstate/v6"
   },
   {
+    "name": "Stately Test",
+    "package": "test",
+    "source": "test",
+    "notice": {
+      "title": "Stately Test 2.0 is in beta",
+      "description": "APIs and behavior may change before the stable release.",
+      "type": "warning"
+    },
+    "include": ["docs/**/*.md", "docs/**/*.mdx"],
+    "mode": "workspace",
+    "ref": "main"
+  },
+  {
     "name": "SDK",
     "package": "sdk",
     "source": "viz/packages/sdk",

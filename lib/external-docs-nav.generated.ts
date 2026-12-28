@@ -737,6 +737,89 @@ export const externalDocsNav = [
     "route": "xstate/v6"
   },
   {
+    "name": "Stately Test",
+    "package": "test",
+    "pages": [
+      {
+        "title": "Stately Test",
+        "url": "/docs/packages/test"
+      },
+      {
+        "title": "Quick start",
+        "url": "/docs/packages/test/quick-start"
+      },
+      {
+        "title": "Concepts",
+        "url": "/docs/packages/test/concepts"
+      },
+      {
+        "separator": true,
+        "title": "Guides"
+      },
+      {
+        "title": "Events and payloads",
+        "url": "/docs/packages/test/events"
+      },
+      {
+        "title": "Standalone models",
+        "url": "/docs/packages/test/standalone-models"
+      },
+      {
+        "title": "Services and timers",
+        "url": "/docs/packages/test/services-and-timers"
+      },
+      {
+        "title": "Test a web page with Playwright",
+        "url": "/docs/packages/test/playwright"
+      },
+      {
+        "title": "Run model tests with Vitest",
+        "url": "/docs/packages/test/vitest"
+      },
+      {
+        "title": "Temporal properties",
+        "url": "/docs/packages/test/temporal-properties"
+      },
+      {
+        "title": "Coverage in CI",
+        "url": "/docs/packages/test/coverage"
+      },
+      {
+        "title": "Replay and save failures",
+        "url": "/docs/packages/test/failures"
+      },
+      {
+        "title": "Test concurrency",
+        "url": "/docs/packages/test/concurrency"
+      },
+      {
+        "title": "Steer exploration",
+        "url": "/docs/packages/test/exploration"
+      },
+      {
+        "title": "Deterministic simulation testing",
+        "url": "/docs/packages/test/deterministic-simulation-testing"
+      },
+      {
+        "separator": true,
+        "title": "Reference"
+      },
+      {
+        "title": "API reference",
+        "url": "/docs/packages/test/reference"
+      },
+      {
+        "title": "Comparison",
+        "url": "/docs/packages/test/comparison"
+      },
+      {
+        "title": "Migrate from @xstate/test",
+        "url": "/docs/packages/test/migration"
+      }
+    ],
+    "route": "packages/test"
+  },
+  {
     "name": "SDK",
     "package": "sdk",
     "pages": [

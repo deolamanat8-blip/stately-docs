@@ -1,22 +1,27 @@
-name: Sync XState docs
+name: Sync package docs
 
-# Checks statelyai/xstate's public GitHub releases on a schedule. When a newer
-# `xstate@*` release exists on the ref that the XState v6 docs track, this pins
-# the docs to that release's commit and opens (or updates) a pull request with
-# the new lock. It only reads public data from statelyai/xstate, so no token or
-# secret is shared between the two repositories.
+# Checks the public GitHub releases of statelyai/xstate and statelyai/test on a
+# schedule. When a newer release exists on the ref that a docs source tracks,
+# this pins the source to that release's commit and opens (or updates) a pull
+# request with the new lock. It only reads public data from those repositories,
+# so no token or secret is shared with them.
 on:
   schedule:
     - cron: '17 * * * *' # hourly
   workflow_dispatch:
     inputs:
+      source:
+        description: Docs source to sync.
+        type: choice
+        options: [xstate-v6, test]
+        default: xstate-v6
       commit:
-        description: Full xstate commit SHA to pin. Leave empty for the latest xstate release.
+        description: Full commit SHA to pin. Leave empty for the latest release.
         type: string
         required: false
 
 concurrency:
-  group: sync-xstate-docs
+  group: sync-package-docs
   cancel-in-progress: false
 
 permissions:
@@ -27,11 +32,27 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source: xstate-v6
+            name: XState v6
+            repo: statelyai/xstate
+            # v5 releases are also cut from `next`, so match only v6 release tags.
+            tag-prefix: xstate@6.
+          - source: test
+            name: Stately Test
+            repo: statelyai/test
+            tag-prefix: '@statelyai/test@'
+    # A run by hand syncs only the chosen source.
     env:
-      SOURCE: xstate-v6
-      BRANCH: docs-sync/xstate-v6
-      # v5 releases are also cut from `next`, so match only v6 release tags.
-      RELEASE_TAG_PREFIX: xstate@6.
+      SOURCE: ${{ matrix.source }}
+      NAME: ${{ matrix.name }}
+      REPO: ${{ matrix.repo }}
+      BRANCH: docs-sync/${{ matrix.source }}
+      RELEASE_TAG_PREFIX: ${{ matrix.tag-prefix }}
+      SELECTED: ${{ inputs.source || matrix.source }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +65,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ inputs.commit }}
         run: |
+          if [ "$SELECTED" != "$SOURCE" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ -n "$COMMIT" ]; then
             # A commit chosen by hand is pinned as is, so it can also roll back.
             echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
@@ -51,17 +76,17 @@ jobs:
           fi
 
           configured_ref=$(jq -er --arg source "$SOURCE" '.[] | select(.package == $source) | .ref' docs-sources.json)
-          tag=$(gh api "repos/statelyai/xstate/releases?per_page=100" \
+          tag=$(gh api "repos/$REPO/releases?per_page=100" \
             --jq "[.[] | select(.draft | not) | select(.tag_name | startswith(\"$RELEASE_TAG_PREFIX\")) | select(.target_commitish == \"$configured_ref\")][0].tag_name // empty")
           if [ -z "$tag" ]; then
-            echo "::notice::No xstate release found on '$configured_ref'; nothing to sync."
+            echo "::notice::No $NAME release found on '$configured_ref'; nothing to sync."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          release_commit=$(gh api "repos/statelyai/xstate/commits/$(jq -rn --arg t "$tag" '$t|@uri')" --jq .sha)
+          release_commit=$(gh api "repos/$REPO/commits/$(jq -rn --arg t "$tag" '$t|@uri')" --jq .sha)
           # The release commit must be on the tracked branch's history, so the
           # branch is ahead of it unless the release is its latest commit.
-          on_ref=$(gh api "repos/statelyai/xstate/compare/$release_commit...$configured_ref" --jq .status)
+          on_ref=$(gh api "repos/$REPO/compare/$release_commit...$configured_ref" --jq .status)
           if [ "$on_ref" != ahead ] && [ "$on_ref" != identical ]; then
             echo "::warning::$tag ($release_commit) is not on '$configured_ref', so it was not synced."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -72,19 +97,19 @@ jobs:
           if [ -n "$pinned" ]; then
             # Only move forward: skip a release that is already pinned or older
             # than the pinned commit.
-            status=$(gh api "repos/statelyai/xstate/compare/$pinned...$release_commit" --jq .status)
+            status=$(gh api "repos/$REPO/compare/$pinned...$release_commit" --jq .status)
             if [ "$status" = diverged ]; then
               echo "::warning::$tag is not on the history of the pinned commit $pinned, so it was not synced. Run this workflow by hand with a commit to move the pin back onto the release history."
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             if [ "$status" != ahead ]; then
-              echo "XState docs already include $tag ($status); nothing to sync."
+              echo "$NAME docs already include $tag ($status); nothing to sync."
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
-          echo "Syncing XState docs to $tag ($release_commit)."
+          echo "Syncing $NAME docs to $tag ($release_commit)."
           echo "commit=$release_commit" >> "$GITHUB_OUTPUT"
 
       # Install only when there is something to sync, so most hourly runs
@@ -116,7 +141,7 @@ jobs:
 
           git add docs-sources.lock.json lib/external-docs-nav.generated.ts lib/external-docs.generated.ts
           if git diff --cached --quiet; then
-            echo "XState docs are already up to date."
+            echo "$NAME docs are already up to date."
             if [ -n "$open_pr" ]; then
               gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$open_pr" -f state=closed >/dev/null
               echo "Closed superseded sync pull request #$open_pr."
@@ -126,14 +151,14 @@ jobs:
 
           commit=$(jq -r --arg source "$SOURCE" '.[$source].commit' docs-sources.lock.json)
           short=${commit:0:7}
-          title="Sync XState v6 docs to statelyai/xstate@$short"
+          title="Sync $NAME docs to $REPO@$short"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
           git commit -m "$title"
           git push --force origin "$BRANCH"
 
-          body="Pins the XState v6 docs to [statelyai/xstate@$short](https://github.com/statelyai/xstate/commit/$commit), the latest xstate release. Generated by the Sync XState docs workflow."
+          body="Pins the $NAME docs to [$REPO@$short](https://github.com/$REPO/commit/$commit). Generated by the Sync package docs workflow."
           if [ -n "$open_pr" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$open_pr" -f title="$title" -f body="$body" >/dev/null
             echo "Updated pull request #$open_pr."

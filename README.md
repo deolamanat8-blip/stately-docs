@@ -193,6 +193,19 @@ The external docs manifest lives in `docs-sources.json`:
     "route": "xstate/v6"
   },
   {
+    "name": "Stately Test",
+    "package": "test",
+    "source": "test",
+    "notice": {
+      "title": "Stately Test 2.0 is in beta",
+      "description": "APIs and behavior may change before the stable release.",
+      "type": "warning"
+    },
+    "include": ["docs/**/*.md", "docs/**/*.mdx"],
+    "mode": "workspace",
+    "ref": "main"
+  },
+  {
     "name": "SDK",
     "package": "sdk",
     "source": "viz/packages/sdk",
@@ -272,14 +285,15 @@ commit instead of the tip of its ref, also pass `--commit <sha>`:
 node scripts/docs-sync.mjs --update-lock --source xstate-v6 --commit <sha>
 ```
 
-XState docs follow releases automatically. Every hour, the `Sync XState docs`
-workflow reads statelyai/xstate's public GitHub releases. When the latest
-`xstate@6.*` release on the ref that `docs-sources.json` tracks is newer than the
-pinned commit, it pins `xstate-v6` to that release's commit and opens or updates
-a pull request on the `docs-sync/xstate-v6` branch. Merge it to deploy. It never
-moves the pin backward, and it needs no token from statelyai/xstate. Run the
-workflow by hand from the Actions tab to sync right away, or pass a commit to
-pin that commit, including an older one to roll back.
+XState v6 and Stately Test docs follow releases automatically. Every hour, the
+`Sync package docs` workflow reads the public GitHub releases of
+statelyai/xstate (`xstate@6.*`) and statelyai/test (`@statelyai/test@*`). When
+the latest release on the ref that `docs-sources.json` tracks is newer than the
+pinned commit, it pins the source to that release's commit and opens or updates
+a pull request on the `docs-sync/<package>` branch. Merge it to deploy. It never
+moves the pin backward, and it needs no token from the source repositories. Run
+the workflow by hand from the Actions tab and choose a source to sync it right
+away, or pass a commit to pin that commit, including an older one to roll back.
 
 ### Routing and Flattening
 

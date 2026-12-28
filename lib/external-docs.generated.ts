@@ -5,16 +5,18 @@
 import { docs as docsSource0 } from 'collections/agent/server';
 import { docs as docsSource1 } from 'collections/graph/server';
 import { docs as docsSource2 } from 'collections/xstate-v6/server';
-import { docs as docsSource3 } from 'collections/sdk/server';
-import { docs as docsSource4 } from 'collections/cli/server';
-import { docs as docsSource5 } from 'collections/mcp/server';
+import { docs as docsSource3 } from 'collections/test/server';
+import { docs as docsSource4 } from 'collections/sdk/server';
+import { docs as docsSource5 } from 'collections/cli/server';
+import { docs as docsSource6 } from 'collections/mcp/server';
 
 
 export const externalDocsCollections = {
   "agent": docsSource0,
   "graph": docsSource1,
   "xstate-v6": docsSource2,
-  "sdk": docsSource3,
-  "cli": docsSource4,
-  "mcp": docsSource5,
+  "test": docsSource3,
+  "sdk": docsSource4,
+  "cli": docsSource5,
+  "mcp": docsSource6,
 } as const;

@@ -13,5 +13,10 @@
     "commit": "a431abd579c0f709bd230816ecf9cc85391ddf6e",
     "ref": "next",
     "source": "xstate"
+  },
+  "test": {
+    "commit": "b9112cd527f7d96b1c5ba7c05271be3dd90552c0",
+    "ref": "main",
+    "source": "test"
   }
 }
