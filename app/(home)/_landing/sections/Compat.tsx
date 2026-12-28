@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react';
 import { AppWindow, Boxes, CodeXml, FlaskConical, History, PawPrint, Shapes, Waypoints, Zap } from 'lucide-react';
 import { siLanggraph, siMermaid, siRedux, siTypescript, siXstate, type SimpleIcon } from 'simple-icons';
 import { HubGraph, type HubNode, type HubRamp } from '../HubGraph';
+import { TextLink } from './CopyLine';
 import { Section, SectionHeading } from '../shared';
 
 const brand = (icon: SimpleIcon) => (
@@ -82,6 +83,10 @@ export function Compat() {
         With Inngest, Restate, and LangGraph, Stately reads the workflows you
         already run and models the behavior around them. It sits above those
         runtimes and does not replace them.
+      </p>
+      <p className="mt-3 max-w-[44rem] text-[15px] leading-relaxed text-[var(--sp-muted)]">
+        Open the <TextLink href="/mermaid">Mermaid editor</TextLink> to edit flowcharts,
+        state diagrams, and sequence diagrams in code or on the canvas.
       </p>
     </Section>
   );
