@@ -789,6 +789,10 @@ export const externalDocsNav = [
         "url": "/docs/packages/test/failures"
       },
       {
+        "title": "Watch a test run live",
+        "url": "/docs/packages/test/watch"
+      },
+      {
         "title": "Test concurrency",
         "url": "/docs/packages/test/concurrency"
       },

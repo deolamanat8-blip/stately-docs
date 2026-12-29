@@ -15,7 +15,7 @@
     "source": "xstate"
   },
   "test": {
-    "commit": "b9112cd527f7d96b1c5ba7c05271be3dd90552c0",
+    "commit": "90ae43c2263ba1eee95b565abf19f6b5b282e4cf",
     "ref": "main",
     "source": "test"
   }
