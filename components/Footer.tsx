@@ -1,5 +1,6 @@
 // Site footer in the landing token language; follows the site theme.
 // Carries its own `.sp` scope so it renders the same outside the landing page.
+import Link from '@/components/SiteLink';
 import { ThemedLogo } from '@/lib/ThemedLogo';
 
 type FooterLink = { text: string; href: string };
@@ -58,9 +59,9 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-6 sm:px-10 pt-16 pb-10">
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] gap-x-8 gap-y-10">
           <div className="col-span-2 md:col-span-4 lg:col-span-1 max-w-[22rem]">
-            <a href="/" aria-label="Stately home" className="inline-block [&_img]:h-6">
+            <Link href="/" aria-label="Stately home" className="inline-block [&_img]:h-6">
               <ThemedLogo />
-            </a>
+            </Link>
             <p className="mt-4 text-[var(--sp-muted)]">Stately maps how software behaves.</p>
           </div>
           {columns.map((c) => (

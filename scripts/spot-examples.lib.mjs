@@ -123,7 +123,7 @@ function exportName(source) {
 /** A Vitest test that replays a path and expects the requested outcome. */
 export function testCase({ name, file, source, steps, side }) {
   const machine = exportName(source);
-  const module = `./${file.replace(/\.ts$/, '')}`;
+  const modulePath = `./${file.replace(/\.ts$/, '')}`;
   const end = steps.at(-1)[side];
   const usesTimers = steps.some((step) => step.delay !== null);
   const body = steps
@@ -136,7 +136,7 @@ export function testCase({ name, file, source, steps, side }) {
   return [
     `import { expect, test${usesTimers ? ', vi' : ''} } from 'vitest';`,
     `import { createActor } from 'xstate';`,
-    `import { ${machine} } from '${module}';`,
+    `import { ${machine} } from '${modulePath}';`,
     '',
     `test('${name}', () => {`,
     ...(usesTimers ? ['  vi.useFakeTimers();'] : []),

@@ -18,7 +18,7 @@ export async function GET(
   const page = blog.getPage(slug.slice(0, -1));
   if (!page) notFound();
 
-  const data = page.data as any;
+  const data = page.data;
   const date = data.date
     ? new Date(data.date).toLocaleDateString('en-US', {
         year: 'numeric',

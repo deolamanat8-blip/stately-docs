@@ -35,7 +35,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
       ? { ...page.data, ...(await page.data.load()) }
       : page.data;
   const MDX = data.body;
-  const RelativeLink = createRelativeLink(source as any, page);
+  const RelativeLink = createRelativeLink(source, page);
 
   return (
     <DocsPage toc={data.toc} full={data.full}>

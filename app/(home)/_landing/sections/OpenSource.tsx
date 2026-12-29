@@ -1,5 +1,6 @@
 // §8 Open source anchor: XState facts, install, one package line,
 // plus XState users (logos are old page assets) and permitted testimonials.
+import Link from '@/components/SiteLink';
 import { xstateFacts } from '../facts';
 import { EdgeLayer } from '../EdgeLayer';
 import { Pane, Section, SectionHeading, Stability } from '../shared';
@@ -100,9 +101,9 @@ export function OpenSource() {
                 Attach the inspector to a running app and watch states,
                 events, and actors as they happen.
               </p>
-              <a href="/docs/inspector" className="sp-btn sp-btn-outline mt-5">
+              <Link href="/docs/inspector" className="sp-btn sp-btn-outline mt-5">
                 Open the inspector docs
-              </a>
+              </Link>
             </div>
           </Pane>
           </div>

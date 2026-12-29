@@ -7,6 +7,7 @@
 // - changed: before → after (what a plain behavior diff shows)
 // - requested: before → requested (what the request was meant to change)
 // - unexpected: requested → after (what changed that nobody asked for)
+/* eslint-disable @typescript-eslint/no-explicit-any -- the graph types live in the viz checkout */
 import { it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

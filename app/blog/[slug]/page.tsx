@@ -17,9 +17,10 @@ export default async function Page(props: PageProps<'/blog/[slug]'>) {
   const page = blog.getPage([params.slug]);
 
   if (!page) notFound();
-  const data = (
-    'load' in page.data ? { ...page.data, ...(await page.data.load()) } : page.data
-  ) as any;
+  const data =
+    'load' in page.data
+      ? { ...page.data, ...(await page.data.load()) }
+      : page.data;
   const { body: Mdx, toc } = data;
 
   return (

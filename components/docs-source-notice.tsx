@@ -1,3 +1,4 @@
+import Link from '@/components/SiteLink';
 import { getDocsSourceByPackage } from '@/lib/docs-sources';
 import { Callout } from 'fumadocs-ui/components/callout';
 
@@ -15,7 +16,7 @@ export function DocsSourceNotice({ sourceId }: { sourceId: string }) {
       {notice.description}
       {sourceId === 'xstate-v6' && (
         <>
-          {' '}<a href="/docs/xstate/v5/quick-start">Read the stable v5 docs</a>.
+          {' '}<Link href="/docs/xstate/v5/quick-start">Read the stable v5 docs</Link>.
         </>
       )}
     </Callout>
