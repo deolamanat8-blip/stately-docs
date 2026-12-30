@@ -1,0 +1,156 @@
+---
+title: 'Stately MCP: see what your agent is about to change'
+description: 'Connect Stately to Claude Code, Codex, Cursor, VS Code, or ChatGPT. Your agent can draw how your app works from its code, show you a change before writing it, and check state machines for dead ends.'
+authors: [david]
+tags: [stately, mcp, agents, announcement, state machines]
+date: 2026-12-30
+slug: 2026-12-30-stately-mcp
+---
+
+import checkout from './checkout.png';
+
+Coding agents are good at changing how your app behaves. They’re not so good at _showing_ you what they changed. You ask for a small change to checkout, you get a 400-line diff, and somewhere in there is the answer to the only question you have: what happens now when a payment fails?
+
+Today, we’re announcing **Stately MCP**. It connects Stately to Claude Code, Codex, Cursor, VS Code, ChatGPT, and other agents that support [MCP](https://modelcontextprotocol.io), so your agent can draw how your app works, show you a change as a diagram before it writes the code, and check state machines for mistakes. {/* truncate */}
+
+![Before and after picture of a checkout. Today: cart, paying, paid, and failed. Proposed: the same checkout, where a third declined payment goes from paying to a new cancelled state, outlined in green.](./checkout-diff.png)
+
+Your app doesn’t need to use XState, or any state machine library.
+
+## Connect it
+
+In Claude Code, add the server, then run `/mcp` to sign in to Stately:
+
+```bash
+claude mcp add --transport http stately https://mcp.stately.ai/mcp
+```
+
+In Codex:
+
+```bash
+codex mcp add stately --url https://mcp.stately.ai/mcp
+codex mcp login stately
+```
+
+For anything else, add `https://mcp.stately.ai/mcp` as a remote MCP server. The [docs](/docs/packages/mcp) have the steps for Cursor and VS Code.
+
+## Ask how something works
+
+Here’s the checkout code from a small shop. There’s no state machine library here, just a `status` field:
+
+```ts title="src/checkout.ts"
+export async function pay(checkout: Checkout, card: Card) {
+  if (checkout.items.length === 0) return checkout;
+  if (checkout.status !== 'cart' && checkout.status !== 'failed') return checkout;
+
+  checkout.status = 'paying';
+  checkout.error = undefined;
+
+  const total = checkout.items.reduce((sum, item) => sum + item.price, 0);
+  const result = await charge(card, total);
+
+  if (result.ok) {
+    checkout.status = 'paid';
+  } else {
+    checkout.status = 'failed';
+    checkout.error = result.reason;
+  }
+
+  return checkout;
+}
+```
+
+Open your project and ask:
+
+```text
+Draw the checkout flow in this app with Stately.
+```
+
+Your agent reads the code, saves the flow to Stately, and answers with a link to the diagram and an outline:
+
+```text
+## Checkout
+4 states, 4 transitions · 8/8 cited
+
+1. **Cart** (start)
+   - Pay → **Paying** · only when cart has items · `src/checkout.ts:12-15`
+2. **Paying**
+   - Approved → **Paid** · `src/checkout.ts:21-22`
+   - Declined → **Failed** · `src/checkout.ts:23-26`
+3. **Paid** (end)
+4. **Failed**
+   - Pay → **Paying** · `src/checkout.ts:13-15`
+```
+
+<img
+  src={checkout.src}
+  alt="Diagram of the checkout: cart goes to paying on PAY if the cart has items. Paying goes to paid on APPROVED and to failed on DECLINED. Failed goes back to paying on PAY."
+  width={380}
+/>
+
+Each step points to the lines it came from, so you can check the agent’s work. (It’s still an agent reading code, and it can get things wrong. That’s why the lines are there.)
+
+The outline also makes it easy to notice what the code _doesn’t_ say. A customer can keep retrying a declined card forever. Is that what we want?
+
+## See a change before the code
+
+```text
+When a payment fails three times, cancel the order.
+Show me the change in Stately before you write any code.
+```
+
+The agent edits the diagram, not your code, and gives you a list of what would change:
+
+```text
+Proposed change "Cancel the order after three failed payments" (not implemented):
+- Added state cancelled
+- Added transition paying --DECLINED--> cancelled
+```
+
+The link opens the proposed version in Stately. To see it next to what you have today, ask for a before and after picture, like the one at the top of this post. There’s one new way out of `paying`, and the rest of the checkout stays the same.
+
+This is a much better time to disagree. If the customer should be able to try a different card instead, say so now, and the agent changes the diagram. When it looks right, tell the agent to build it.
+
+## Check a state machine
+
+Agents write state machines quickly, and they can forget a way out just as quickly. If `failed` had no way to retry, `check_machine` would say so:
+
+```text
+- State "failed" is a dead end: no event leaves it and it is not a final state.
+  Add the missing transition (retry, cancel, reset) or mark it type: 'final'
+  if the flow is meant to end there.
+```
+
+It explores the states the machine can reach, so this isn’t another model’s opinion about the diagram. You can give it rules of your own, too. Remember the customer who could retry forever? Ask for “every payment ends up paid or cancelled,” and the original checkout breaks the rule, because it can loop between `paying` and `failed` without ever finishing. Once the machine counts failures and cancels after the third, the rule holds.
+
+If you use XState, your agent can also compare two versions of a machine:
+
+```text
+Use Stately to show me the checkout machine on main next to the version in this PR.
+```
+
+On Pro, it can run a machine with a list of events to see where it ends up, and find the shortest paths through it, which is handy for tests.
+
+## Diagrams in the chat
+
+In chats that support interactive apps, the diagram opens right in the conversation. You can look around, step into nested states, and simulate it.
+
+It’s not only for state machines, either. Agents love to answer with a block of Mermaid code, so Stately can draw Mermaid state diagrams, flowcharts, and sequence diagrams instead of leaving you to read the source:
+
+![Sequence diagram drawn from Mermaid: the browser asks the shop to pay, the shop charges the card, the payment is declined, and the second attempt succeeds.](./checkout-sequence.png)
+
+## What’s free
+
+All you need is a Stately account. On the free plan, your agent can draw flows from your code, save them, and check machines, and you can view and simulate the diagrams.
+
+Pro adds saved proposals, editing your saved diagrams from the chat, and running machines and finding paths through them. On the free plan, your agent can still show you a change as a before and after picture. See [pricing](https://stately.ai/pricing) for the rest.
+
+You can also run the server on your own machine with `npx @statelyai/mcp`, and keep flows and proposals [in your repository](/docs/packages/mcp#keep-flows-in-your-repository) instead of in Stately.
+
+## Try it out
+
+Connect it, open a project you know well, and ask your agent to draw the part you’d least like to explain to a new teammate.
+
+If you’d like your agent to go looking for bugs too, add the [Stately skill](/blog/2026-11-23-stately-skill), which finds the state machines hiding in your code.
+
+[Read the Stately MCP docs](/docs/packages/mcp), and tell us what you’d like it to do next on [Discord](https://discord.gg/xstate).
