@@ -852,6 +852,10 @@ export const externalDocsNav = [
       {
         "title": "Stately MCP",
         "url": "/docs/packages/mcp"
+      },
+      {
+        "title": "All tools",
+        "url": "/docs/packages/mcp/tools"
       }
     ],
     "route": "packages/mcp"

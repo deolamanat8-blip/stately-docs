@@ -105,6 +105,7 @@
     "name": "MCP",
     "package": "mcp",
     "source": "viz/packages/mcp",
+    "include": ["docs/**/*.md"],
     "mode": "snapshot"
   }
 ]

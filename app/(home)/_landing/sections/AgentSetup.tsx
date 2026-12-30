@@ -44,7 +44,7 @@ export function AgentSetup() {
         lede={
           <>
             Import a machine in a{' '}
-            <TextLink href="/docs/packages/mcp#convert_machine">
+            <TextLink href="/docs/packages/mcp/tools#convert_machine">
               supported format
             </TextLink>{' '}
             to see its possible paths. For flows spread across application code,
