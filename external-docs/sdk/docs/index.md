@@ -257,7 +257,6 @@ Key capabilities:
 - **XGraph export** keeps positions and routing styles. The editor recalculates transition paths when it loads the export.
 - **Access policies** for read-only, no-export, no-AI, shallow-viewer embeds
 - **Reference documents** supplied as ordered, read-only Markdown, code, or text
-- **Comments** via Liveblocks integration (optional)
 - **Asset uploads** with built-in S3 and Supabase adapters, or bring your own upload handler
 - **Runtime settings** - toggle color mode, grid, snap lines, and view mode on the fly
 - **Automatic versions** - optionally request host-owned immutable snapshots at a configured interval

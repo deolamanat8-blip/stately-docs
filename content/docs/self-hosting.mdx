@@ -87,7 +87,6 @@ For cross-origin host apps, add the host origin to `API_ALLOWED_ORIGINS` and set
 | `EDITOR_SYNC_AUTH_REQUIRED`         | No                        | `false`                 | API-key gate for `/api/editor-sync/*`. Set to `true` if those endpoints should require a token.                                                       |
 | `AI_ENABLED`                        | No                        | `false`                 | Set to `false` to disable AI routes.                                                                                                                  |
 | `OPENAI_API_KEY`                    | Only when AI is enabled   | unset                   | Required by the current AI route when `AI_ENABLED` is not `false`.                                                                                    |
-| `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` | Only for default comments | unset                   | Enables standalone comments with a public Liveblocks key. Embed integrations can pass comments config instead.                                        |
 
 ## Deployment modes
 
@@ -188,7 +187,7 @@ Most clients use the `mcpServers` key as the visible server name, so name the en
 
 The source-first pilot command disables AI. The current AI route requires `OPENAI_API_KEY` when enabled, so leave `AI_ENABLED=false` for deployments where external AI calls are not approved.
 
-Comments are optional. For embed integrations, pass a `comments` object to `embed.init()`. If comments must be self-hosted, provide a Liveblocks-compatible `baseUrl` or leave comments disabled for the pilot.
+Comments are stored with machines in Stately, so a standalone self-hosted editor and embeds don't have them.
 
 ## Production checklist
 
@@ -196,7 +195,6 @@ Comments are optional. For embed integrations, pass a `comments` object to `embe
 - Set `API_ALLOWED_ORIGINS` to only the host app origins that should call editor APIs.
 - Decide whether auth is handled by the editor (`AUTH_PROVIDER=stately` with `OAUTH_ISSUER`) or by a reverse proxy (`AUTH_PROVIDER=none` behind the proxy).
 - Disable AI with `AI_ENABLED=false` unless the deployment has an approved AI provider and `OPENAI_API_KEY`.
-- Decide whether comments are disabled, Liveblocks-hosted, or pointed at a self-hosted Liveblocks-compatible endpoint.
 - Store edited machines through the host app by handling SDK `save` or `change` events.
 - Run a representative import, edit, save, and export flow with a real machine before opening access to a broader team.
 
