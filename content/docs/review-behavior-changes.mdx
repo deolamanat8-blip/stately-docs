@@ -16,12 +16,12 @@ Each example below starts with a request and the diff a coding agent produced. R
 
 ## How it works
 
-Stately reads each machine from its code, then sends the same events to two machines at a time and stops at the first step where they differ. It compares:
+Stately reads each machine from its code and compares what the machines do, not how the code is written. It looks at:
 
 - **Before → requested**: the behavior the request was meant to change.
 - **Requested → after**: behavior that changed without being asked for. This is what a reviewer needs to see.
 
-The search goes up to six events deep, so short paths are covered and longer ones may not be. When a branch only differs if a guard is forced to pass, the result says so.
+Differences that only show up after a long series of events may not be found. When a difference only appears if Stately assumes that a guard passes, the result says so.
 
 Results describe the machines, not the whole app. Actions and services don't run, and no application test ran for these examples. Copy the test case to confirm a finding in your own test suite.
 
@@ -32,7 +32,7 @@ Results describe the machines, not the whole app. Actions and services don't run
 | **Requested** | Behavior that differs between the code before the change and the change that was asked for. |
 | **Unexpected** | Behavior that differs between the change that was asked for and the change that was made. |
 | **Not proven** | A helper, guard or unsupported construct kept Stately from reaching a conclusion. It says so instead of guessing. |
-| **Model result** | Found by simulating the machines from their code, within the search limits. |
+| **Model result** | Found by comparing the machines, not by running your app. |
 
 ## Review your own changes
 
