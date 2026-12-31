@@ -2282,6 +2282,31 @@ function Component({ someActorRef }) {
 </Tab>
 </Tabs>
 
+### Side-effect-only events do not re-render React components
+
+<Callout type="warning">
+
+Breaking change
+
+</Callout>
+
+In v5, `@xstate/react` re-renders a component when the actor's snapshot changes. If an event only runs a side-effect action and leaves the snapshot unchanged, the component does not re-render.
+
+Audit code that mutates `context` in place inside a custom action. It may have appeared to work in v4 because extra renders picked up the mutation, but in v5 nothing tells React that the snapshot changed. Update context with an `assign(...)` action instead:
+
+```ts
+// ✅ Use assign(...) directly as the action
+actions: assign({
+  count: ({ context }) => context.count + 1,
+});
+
+// ❌ Returning assign(...) from a custom action does not run it,
+// in v4 or v5
+actions: ({ context }) => {
+  return assign({ count: context.count + 1 });
+};
+```
+
 ## Use `machine.provide()` to provide implementations in hooks
 
 <Callout type="warning">
