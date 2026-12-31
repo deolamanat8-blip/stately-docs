@@ -16,7 +16,15 @@ export default function PrivacyPage() {
         <div className="container mx-auto max-w-4xl px-6 prose prose-invert prose-fd">
           <h1>Privacy policy</h1>
 
-          <p>Last updated November 2026:</p>
+          <p>Last updated December 2026:</p>
+          <ul>
+            <li>
+              Updated <a href="#comments">comments</a> and{' '}
+              <a href="#subprocessors">subprocessors</a>: we no longer use
+              Liveblocks
+            </li>
+          </ul>
+          <p>November 2026:</p>
           <ul>
             <li>
               Added the{' '}
@@ -451,15 +459,7 @@ export default function PrivacyPage() {
             jsDelivr.
           </p>
           <h3 id="comments">Comments</h3>
-          <p>
-            We use Liveblocks to store and sync comments in the Stately editor.
-          </p>
-          <p>
-            <a href="https://liveblocks.io/privacy">
-              Liveblocks&apos;s privacy policy
-            </a>
-            .
-          </p>
+          <p>We store comments with your machines in our own database.</p>
 
           <h2 id="inspector">Stately Inspector</h2>
           <p>
@@ -490,7 +490,6 @@ export default function PrivacyPage() {
             <li>Vercel: hosting, logs, and web analytics</li>
             <li>Supabase: database, authentication, and asset storage</li>
             <li>Upstash: share link storage</li>
-            <li>Liveblocks: editor comments</li>
             <li>Mixpanel: usage analytics</li>
             <li>Plausible: website analytics (processed in the EU)</li>
             <li>OpenAI: AI features</li>
